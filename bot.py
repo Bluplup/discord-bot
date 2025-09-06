@@ -4,19 +4,10 @@ from dotenv import load_dotenv
 # Çevre değişkenlerini yükle
 load_dotenv("discord.env")
 
-print("GEMINI_API_KEY:", os.getenv("GEMINI_API_KEY"))
-print("DISCORD_TOKEN:", os.getenv("DISCORD_TOKEN"))
+DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
 
 import discord
 from discord.ext import commands
-import google.generativeai as genai
-
-# API keyleri al
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
-
-# Gemini API ayarı
-genai.configure(api_key=GEMINI_API_KEY)
 
 intents = discord.Intents.default()
 intents.members = True
@@ -32,33 +23,15 @@ async def on_ready():
 async def ping(ctx):
     await ctx.send("Pong! 🏓")
 
-@bot.command()
-async def testapi(ctx):
-    try:
-        model = genai.GenerativeModel("gemini-1.5-flash")
-        response = model.generate_content("Merhaba")
-        cevap = response.text if hasattr(response, "text") else response.candidates[0].content.parts[0].text
-        await ctx.send(cevap)
-    except Exception as e:
-        await ctx.send(f"API hatası: {e}")
-
 @bot.event
 async def on_message(message):
     if message.author == bot.user:
         return
 
-    if bot.user.mentioned_in(message) or (
-        message.reference 
-        and message.reference.resolved 
-        and message.reference.resolved.author == bot.user
-    ):
-        try:
-            model = genai.GenerativeModel("gemini-1.5-flash")
-            response = model.generate_content(message.content)
-            cevap = response.text if hasattr(response, "text") else response.candidates[0].content.parts[0].text
-            await message.reply(cevap)
-        except Exception as e:
-            await message.reply(f"API hatası: {e}")
+    # "En çok kimi seviyorsun" cevabı
+    msg = message.content.lower()
+    if "en çok kimi seviyorsun" in msg:
+        await message.channel.send("Max Verstappen babam")
 
     await bot.process_commands(message)
 
@@ -162,5 +135,21 @@ async def rolal(ctx, member: discord.Member = None, role: discord.Role = None):
         await ctx.send(f"{member.mention} kullanıcısından {role.mention} rolü alındı.")
     except Exception as e:
         await ctx.send(f"Rol alınamadı: {e}")
+
+# --- BURASI WEB SERVER KODU ---
+from flask import Flask
+from threading import Thread
+
+app = Flask('')
+
+@app.route('/')
+def home():
+    return "Bot alive!"
+
+def run():
+    app.run(host='0.0.0.0', port=8080)
+
+t = Thread(target=run)
+t.start()
 
 bot.run(DISCORD_TOKEN)
