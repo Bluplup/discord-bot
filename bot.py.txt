@@ -152,4 +152,4 @@ def run():
 t = Thread(target=run)
 t.start()
 
-bot.run(DISCORD_TOKEN)
+bot.run("MTQxMzU3NTExNzUyNjY2MzI1MQ.Gp-qHK.es9mCI60HNysEY68xucQh4Oef6hUhtlIQW4DOQ")
